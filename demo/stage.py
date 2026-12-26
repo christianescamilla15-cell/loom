@@ -22,9 +22,11 @@ type Tell = Callable[..., None]
 
 class Page(World):
     def __init__(self, tell: Tell, lane: str) -> None:
+        super().__init__(":memory:")
         self.tell, self.lane = tell, lane
 
     def do(self, what: str, key: str, detail: str = "") -> None:
+        super().do(what, key, detail)
         self.tell("did", self.lane, what)
 
 

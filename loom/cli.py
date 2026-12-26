@@ -22,7 +22,9 @@ def main(arguments: list[str] | None = None) -> int:
     asked = _options().parse_args(arguments)
     sys.path.insert(0, os.getcwd())
     module, _, name = asked.app.partition(":")
-    engine: Engine = getattr(importlib.import_module(module), name or "app")()
+    # Whoever types this command says which program is theirs, as with `python -m`. It never comes from a process or a database.
+    found = importlib.import_module(module)  # nosemgrep: python.lang.security.audit.non-literal-import.non-literal-import
+    engine: Engine = getattr(found, name or "app")()
     try:
         return int(asked.do(engine, asked) or 0)
     except Refused as no:
