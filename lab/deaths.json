@@ -1,0 +1,66 @@
+{
+  "one": {
+    "script": {
+      "deaths": 6,
+      "model twice": 5,
+      "payment twice": 3,
+      "email twice": 1,
+      "model never": 0,
+      "payment never": 0,
+      "email never": 0,
+      "a person had to look": 0
+    },
+    "saving": {
+      "deaths": 16,
+      "model twice": 2,
+      "payment twice": 2,
+      "email twice": 2,
+      "model never": 0,
+      "payment never": 0,
+      "email never": 0,
+      "a person had to look": 0
+    },
+    "loom": {
+      "deaths": 66,
+      "model twice": 3,
+      "payment twice": 0,
+      "email twice": 0,
+      "model never": 0,
+      "payment never": 0,
+      "email never": 0,
+      "a person had to look": 10
+    }
+  },
+  "pairs": {
+    "script": {
+      "deaths": 36,
+      "model twice": 35,
+      "payment twice": 27,
+      "email twice": 11,
+      "model never": 0,
+      "payment never": 0,
+      "email never": 0,
+      "a person had to look": 0
+    },
+    "saving": {
+      "deaths": 140,
+      "model twice": 34,
+      "payment twice": 34,
+      "email twice": 34,
+      "model never": 0,
+      "payment never": 0,
+      "email never": 0,
+      "a person had to look": 0
+    },
+    "loom": {
+      "deaths": 3029,
+      "model twice": 273,
+      "payment twice": 0,
+      "email twice": 0,
+      "model never": 0,
+      "payment never": 0,
+      "email never": 0,
+      "a person had to look": 840
+    }
+  }
+}

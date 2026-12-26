@@ -43,4 +43,4 @@ packages = ["loom", "examples", "lab", "tests"]
 addopts = "-q --strict-markers"
 testpaths = ["tests"]
 pythonpath = ["."]
-markers = ["slow: thousands of deaths; its own job in CI"]
+markers = ["slow: its own job in CI"]

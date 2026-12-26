@@ -7,9 +7,10 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from typing import Any
 
+import psycopg
 import pytest
 
-from loom import Engine, Flow, Job, NotDone, Refused, one, usd
+from loom import Engine, Flow, Job, NotDone, Postgres, Refused, one, usd
 from loom.store import Ask, Row
 from tests.conftest import Clock, Open, called, drain, nothing
 
@@ -479,3 +480,35 @@ def test_asking_about_what_doesnt_exist(engine_for: Make, ask: str) -> None:
     run = engine.start("f", "k", None, who="ana")
     with pytest.raises(Refused, match="no step"):
         engine.resolve(run, "x", who="ana", happened=True)
+
+
+def test_a_worker_works_without_permission_to_erase_nor_to_change_the_history(database: Open) -> None:
+    """The permissions that docs/RUNBOOK.md says are enough."""
+    owner = database()
+    if not isinstance(owner, Postgres):
+        pytest.skip("SQLite has no users")
+    Engine(owner, [approval()]).create()
+    schema = owner.db.execute("select current_schema() as s").fetchone()["s"]  # type: ignore[index]
+    role = f"worker_{schema}"
+    for order in (
+        f"create role {role}",
+        f"grant usage on schema {schema} to {role}",
+        f"grant select, insert, update on run, step to {role}",
+        f"grant select, insert on event, flow to {role}",
+    ):
+        owner.db.execute(order.encode())
+    store = database()
+    assert isinstance(store, Postgres)
+    store.db.execute(f"set role {role}".encode())
+    engine = Engine(store, [approval()])
+    run = engine.start("f", "k", 1, who="ana")
+    drain(engine)
+    engine.decide(run, "_show", who="luis", yes=True, seen=asked(engine)["seen"])
+    drain(engine)
+    assert state(engine, run) == "done"
+    for order in ("delete from event", "update event set who = 'nobody'", "delete from run", "create table mine ()"):
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            store.db.execute(order.encode())
+    store.db.close()
+    owner.db.execute(f"drop owned by {role}".encode())
+    owner.db.execute(f"drop role {role}".encode())

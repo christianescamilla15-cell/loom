@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15352f">
+<title>Loom: se cae a la mitad. ¿Pagó o no pagó?</title>
+<meta name="description" content="Procesos largos con pasos de IA que sobreviven a una caída y no pagan dos veces. Desconéctalo tú.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header>
+  <p class="name">Loom</p>
+  <a id="other" href="?lang=en"></a>
+</header>
+<main>
+  <h1 data-say="h1"></h1>
+  <p class="lead" data-say="lead"></p>
+
+  <section class="machine" aria-labelledby="status">
+    <div class="controls">
+      <button id="begin" class="go" disabled></button>
+      <button id="cut" class="cut" hidden></button>
+      <button id="worst" class="quiet" hidden></button>
+      <p id="status" role="status"></p>
+    </div>
+    <div id="lanes"></div>
+    <form id="ask" hidden>
+      <p class="who"></p>
+      <p class="question"></p>
+      <p class="why"></p>
+      <div><button value="yes"></button> <button value="no" class="quiet"></button></div>
+    </form>
+    <h2 data-say="outside"></h2>
+    <dl id="outside"></dl>
+    <p id="verdict" role="status"></p>
+  </section>
+
+  <section>
+    <h2 data-say="measured"></h2>
+    <p data-say="measuredText"></p>
+    <table id="measured"></table>
+  </section>
+
+  <section>
+    <h2 data-say="limits"></h2>
+    <ul id="limits"></ul>
+    <p class="real" data-say="real"></p>
+  </section>
+</main>
+</body>
+</html>

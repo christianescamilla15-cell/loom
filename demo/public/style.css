@@ -1,0 +1,103 @@
+/* A chain of punched cards, like a loom's. A hole is something that happened outside, and holes can't be filled in. */
+@font-face { font-family: 'Zilla Slab'; src: url('fonts/zilla-slab-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Public Sans'; src: url('fonts/public-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Public Sans'; src: url('fonts/public-sans-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+:root {
+  --cloth: #15352f;
+  --cloth-2: #1e463e;
+  --card: #e8c98d;
+  --card-off: #a9b9b0;
+  --ink: #14231f;
+  --thread: #f6f1e4;
+  --soft: #c3d2ca;
+  --harm: #ff8a65;
+  --harm-ink: #7d1300;
+  --edge: clamp(1rem, 4vw, 3.5rem);
+  --slab: 'Zilla Slab', Rockwell, Georgia, serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--cloth); color: var(--thread); font: 400 1.0625rem/1.55 'Public Sans', system-ui, sans-serif; }
+h1, h2, p, ol, ul, dl, dd { margin: 0; padding: 0; }
+ol { list-style: none; }
+h1, h2, .name { font-family: var(--slab); font-weight: 600; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(2.375rem, 1.4rem + 4vw, 4.25rem); letter-spacing: -0.015em; max-width: 18ch; }
+h2 { font-size: 1.625rem; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--thread); outline-offset: 3px; }
+
+header { display: flex; justify-content: space-between; align-items: baseline; max-width: 88rem; margin: 0 auto; padding: 1.25rem var(--edge) 0; }
+.name { font-size: 1.375rem; }
+main { padding: clamp(2rem, 5vw, 4rem) var(--edge) 4rem; max-width: 88rem; margin: 0 auto; }
+main > section + section { margin-top: 4.5rem; }
+.lead, main > section > p:not(#status, #verdict) { max-width: 62ch; }
+.lead { margin: 1.25rem 0 2.5rem; font-size: 1.1875rem; color: var(--soft); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; min-height: 3.25rem; }
+#status { flex: 1 1 16rem; color: var(--soft); }
+button { font: 600 1.0625rem/1.2 'Public Sans', sans-serif; min-height: 3rem; padding: 0.75rem 1.375rem; border: 2px solid transparent; border-radius: 3px; cursor: pointer; background: var(--card); color: var(--ink); }
+button:hover:not(:disabled) { background: #f3dba9; }
+button:disabled { cursor: default; opacity: 0.55; }
+.cut { background: #d6331a; color: #fff; }
+.cut:hover:not(:disabled) { background: #b92811; }
+.quiet { background: transparent; border-color: currentColor; color: inherit; }
+.quiet:hover:not(:disabled) { background: rgb(255 255 255 / 0.1); }
+
+#lanes { display: grid; gap: 1.75rem; margin: 1.75rem 0; }
+.lane h2 { font-size: 1.25rem; margin-bottom: 0.625rem; }
+.lane ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.25rem; }
+.lane li {
+  position: relative; display: grid; grid-template-rows: 1fr auto auto; gap: 0.375rem; min-height: 9.25rem; padding: 0.875rem 1rem;
+  background: var(--card); color: var(--ink); clip-path: polygon(0 0, calc(100% - 1.125rem) 0, 100% 1.125rem, 100% 100%, 0 100%);
+  transition: background-color 0.25s;
+}
+.lane li[data-state='pending'], .lane li[data-state='ready'], .lane li[data-state='off'] { background: var(--card-off); }
+.lane li[data-state='doing'], .lane li[data-state='asking'], .lane li[data-state='unknown'] { background: #fff6df; }
+.lane li[data-state='doing']::after { content: ''; position: absolute; inset: auto 0 0; height: 5px; background: var(--ink); transform-origin: left; animation: weave 1.4s linear both; }
+@keyframes weave { from { transform: scaleX(0); } }
+.step { font-weight: 600; line-height: 1.25; }
+.holes { display: flex; gap: 0.375rem; min-height: 1.125rem; }
+.holes i { width: 1.125rem; height: 1.125rem; border-radius: 50%; background: var(--cloth); }
+.times { min-height: 1.4em; font-size: 0.9375rem; line-height: 1.4; }
+.state { position: absolute; right: 1rem; bottom: 0.875rem; font-size: 0.9375rem; line-height: 1.4; }
+.lane li[data-harm] .times { font-weight: 600; color: var(--harm-ink); }
+.lane li[data-harm] .holes i { background: var(--harm-ink); }
+
+/* It stays in sight while there is something to answer, and lets go when its place comes by. */
+#ask { position: sticky; bottom: 0.75rem; z-index: 1; box-shadow: 0 0 0 3px var(--cloth); background: var(--thread); color: var(--ink); padding: 1.25rem 1.5rem 1.5rem; border-radius: 3px; max-width: 46rem; margin-bottom: 2.25rem; }
+#ask .question { font: 600 1.5rem/1.2 var(--slab); margin: 0.25rem 0 0.5rem; }
+#ask .why:empty { display: none; }
+#ask div { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+#ask button { background: var(--cloth); color: #fff; }
+#ask button:hover { background: var(--cloth-2); }
+#ask .quiet { background: transparent; color: var(--ink); }
+#ask .quiet:hover { background: rgb(0 0 0 / 0.08); }
+#ask :focus-visible { outline-color: var(--ink); }
+
+#outside { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); margin-top: 0.75rem; max-width: 60rem; }
+#outside > * { padding: 0.625rem 0.75rem 0.625rem 0; border-bottom: 1px solid rgb(246 241 228 / 0.25); }
+#outside .head { font-weight: 600; }
+#outside dd { font-variant-numeric: tabular-nums; }
+#outside [data-harm] { color: var(--harm); font-weight: 600; }
+#verdict { font: 600 1.5rem/1.3 var(--slab); margin-top: 1.5rem; max-width: 44ch; min-height: 1.3em; }
+
+main > section > h2 + p, #limits { margin-top: 0.75rem; }
+#limits { display: grid; gap: 0.75rem; max-width: 66ch; padding-left: 1.25rem; }
+.real { margin-top: 1.5rem; color: var(--soft); }
+table { border-collapse: collapse; margin-top: 1.25rem; width: 100%; max-width: 60rem; }
+th, td { text-align: left; padding: 0.625rem 0.75rem 0.625rem 0; border-bottom: 1px solid rgb(246 241 228 / 0.25); vertical-align: bottom; }
+th[scope='row'] { font-weight: 400; }
+td { font-variant-numeric: tabular-nums; }
+tr.loom > * { font-weight: 600; }
+
+@media (max-width: 62rem) {
+  /* Narrow: the two chains hang side by side, so that each step can still be compared with its other. */
+  #lanes { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .lane ol { grid-template-columns: 1fr; gap: 0.625rem; }
+  .lane li { min-height: 7.5rem; padding: 0.75rem; }
+  .state { position: static; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

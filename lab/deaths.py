@@ -4,8 +4,7 @@ Three ways of writing it: a script that starts over, a script that saves its pro
 `kill -9`, without a goodbye, before and after each thing it writes and each thing it asks of the world. Then it is
 started again, an hour later, and has to finish.
 
-    python -m lab.deaths            # one death at every point
-    python -m lab.deaths --twice    # and every pair of them
+    python -m lab.deaths    # one death at every point, and then every pair of them: lab/deaths.json, in about three minutes
 """
 
 from __future__ import annotations
@@ -13,7 +12,6 @@ from __future__ import annotations
 import json
 import os
 import signal
-import sys
 import tempfile
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -159,6 +157,12 @@ def summary(told: list[dict[str, int]]) -> dict[str, int]:
     }
 
 
+def everything() -> dict[str, dict[str, dict[str, int]]]:
+    ways = (script, saving, loom)
+    return {
+        name: {way.__name__: summary(every_death(way, twice=twice)) for way in ways} for name, twice in (("one", False), ("pairs", True))
+    }
+
+
 if __name__ == "__main__":
-    twice = "--twice" in sys.argv
-    print(json.dumps({way.__name__: summary(every_death(way, twice=twice)) for way in (script, saving, loom)}, indent=2))
+    Path(__file__).with_suffix(".json").write_text(json.dumps(everything(), indent=2) + "\n")

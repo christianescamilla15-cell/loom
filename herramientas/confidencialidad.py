@@ -51,7 +51,9 @@ def solo_dependencias(base: str) -> int:
     salida = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"], capture_output=True, check=True).stdout.decode()
     cambiados = [a for a in salida.splitlines() if a]
     fuera = [a for a in cambiados if not DEPENDENCIAS.search(a)]
-    print(f"confidencialidad (PR de dependencias): {len(cambiados)} archivos cambiados contra {base} · {len(fuera)} fuera de manifiestos/candados")
+    print(
+        f"confidencialidad (PR de dependencias): {len(cambiados)} archivos cambiados contra {base} · {len(fuera)} fuera de manifiestos/candados"
+    )
     if not cambiados:
         print("confidencialidad: el PR no cambia ningún archivo → no medible")
         return 2

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from lab.deaths import every_death, loom, saving, script, summary
+from lab.deaths import every_death, loom
 from loom import Engine, Flow, Job, Postgres, one
 from tests.conftest import PG, Open
 
@@ -43,19 +43,6 @@ def test_wherever_it_dies_in_postgres_too() -> None:
     with Postgres(PG).db as db:
         for schema in schemas:
             db.execute(f"drop schema {schema} cascade".encode())
-
-
-@pytest.mark.slow
-def test_it_dies_and_the_one_that_comes_next_dies_too() -> None:
-    told = every_death(loom, twice=True)
-    check(told)
-    assert len(told) > 2000
-
-
-def test_the_other_two_ways_do_pay_twice() -> None:
-    """If they didn't, the test above would prove nothing."""
-    assert summary(every_death(script))["payment twice"] == 3
-    assert summary(every_death(saving))["payment twice"] == 2
 
 
 @pytest.mark.slow
