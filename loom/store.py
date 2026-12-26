@@ -35,9 +35,14 @@ class Store(Protocol):
     lock: str  # What makes the others wait for this run...
     skip: str  # ...or leave it to whoever already has it.
 
-    def tx(self) -> AbstractContextManager[Ask]: ...
-    def now(self, ask: Ask) -> float: ...
-    def create(self) -> None: ...
+    def tx(self) -> AbstractContextManager[Ask]:
+        """Everything asked in here is kept, or none of it."""
+
+    def now(self, ask: Ask) -> float:
+        """One clock for every worker."""
+
+    def create(self) -> None:
+        """The tables, if they aren't there."""
 
 
 class SQLite:

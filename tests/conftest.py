@@ -84,7 +84,8 @@ def nothing(job: Job) -> None:
 def called(name: str) -> Callable[[Job], None]:
     """Another that does nothing, with that name."""
 
-    def it(job: Job) -> None: ...
+    def it(job: Job) -> None:
+        """Its name is all that matters."""
 
     it.__name__ = name
     return it
