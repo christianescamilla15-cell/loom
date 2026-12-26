@@ -6,10 +6,7 @@ import sqlite3
 import time
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
-from typing import TYPE_CHECKING, Any, Protocol
-
-if TYPE_CHECKING:
-    import psycopg
+from typing import Any, Protocol
 
 type Row = dict[str, Any]
 type Ask = Callable[..., list[Row]]
